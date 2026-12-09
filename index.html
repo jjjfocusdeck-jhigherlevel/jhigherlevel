@@ -103,6 +103,22 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 24px;display:fl
 .pv-name{font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
 .pv-desc{font-size:11px;color:var(--muted);margin-top:1px}
 
+/* LIVE */
+.live-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+@media(max-width:640px){.live-grid{grid-template-columns:1fr}}
+.live-card{background:var(--card);border:0.5px solid var(--border);padding:28px 24px;display:flex;flex-direction:column}
+.live-card.live-featured{border:1px solid rgba(200,255,0,0.4);background:rgba(200,255,0,0.04)}
+.live-badge{display:inline-block;background:var(--lime);color:var(--black);font-family:'Oswald',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:5px 12px;margin-bottom:18px;align-self:flex-start}
+.live-badge-muted{display:inline-block;border:0.5px solid rgba(255,255,255,0.2);color:var(--muted);font-family:'Oswald',sans-serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:5px 12px;margin-bottom:18px;align-self:flex-start}
+.live-name{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;letter-spacing:1px;color:var(--white);margin-bottom:6px}
+.live-name span{color:var(--lime)}
+.live-tag{font-family:'Oswald',sans-serif;font-size:11px;font-weight:300;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:20px}
+.live-price{display:flex;align-items:baseline;gap:8px;margin-bottom:20px}
+.live-list{display:grid;gap:8px;margin-bottom:24px}
+.live-list .include-item{font-size:12px;align-items:flex-start;line-height:1.5}
+.live-list .include-check{margin-top:1px}
+.live-card .btn-primary,.live-card .btn-secondary{margin-top:auto;text-align:center}
+
 /* COMMANDMENTS */
 .cmd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:40px}
 @media(max-width:600px){.cmd-grid{grid-template-columns:1fr}}
@@ -270,6 +286,51 @@ footer{background:var(--dark);border-top:1px solid var(--border);padding:40px 24
             <div><div class="pv-name" style="color:#A78BFA">Compound</div><div class="pv-desc">Small daily reps. 37x in a year.</div></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOCUSDECK LIVE -->
+<section class="section" id="live">
+  <div class="section-inner">
+    <span class="section-label fade-up">Two Ways In</span>
+    <h2 class="section-title fade-up">SAME SYSTEM. <em>TWO FORMATS.</em></h2>
+    <p class="section-body fade-up">FocusDeck is the four pillars on paper — print it, write on it, keep it in front of you. FocusDeck Live is that same system built to run in your browser. Pick the one you'll actually use.</p>
+    <div class="live-grid fade-up">
+      <div class="live-card">
+        <span class="live-badge-muted">Printable PDF</span>
+        <div class="live-name">FOCUSDECK</div>
+        <div class="live-tag">Print It. Write On It.</div>
+        <div class="live-price">
+          <span class="price-num">$17.99</span>
+          <span class="price-label">One time</span>
+        </div>
+        <div class="live-list">
+          <div class="include-item"><span class="include-check">✓</span> Complete Focus Framework Guide</div>
+          <div class="include-item"><span class="include-check">✓</span> 4 Pillar Templates + printable worksheets</div>
+          <div class="include-item"><span class="include-check">✓</span> 12-Month Action Calendar</div>
+          <div class="include-item"><span class="include-check">✓</span> Day One Quick-Start Protocol</div>
+        </div>
+        <a href="https://automatehigher.gumroad.com/l/focusdeck" class="btn-secondary">Get FocusDeck — $17.99</a>
+      </div>
+      <div class="live-card live-featured">
+        <span class="live-badge">Interactive</span>
+        <div class="live-name">FOCUSDECK <span>LIVE</span></div>
+        <div class="live-tag">The System That Runs Itself</div>
+        <div class="live-price">
+          <span class="price-num">$49.99</span>
+          <span class="price-label">One time · No subscription</span>
+        </div>
+        <div class="live-list">
+          <div class="include-item"><span class="include-check">✓</span> Four pillar workspaces — type straight into them</div>
+          <div class="include-item"><span class="include-check">✓</span> Fillable 12-week tracker</div>
+          <div class="include-item"><span class="include-check">✓</span> 90-day calendar</div>
+          <div class="include-item"><span class="include-check">✓</span> Saves in your browser — no login, no password</div>
+        </div>
+        <a href="https://automatehigher.gumroad.com/l/focusdeck-interactive" class="btn-primary">Get FocusDeck Live — $49.99</a>
       </div>
     </div>
   </div>

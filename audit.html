@@ -230,7 +230,9 @@ document.getElementById('audit-email-form').addEventListener('submit', function(
   const pillarAvg = {};
   pillarNames.forEach(p=>{pillarAvg[p]=Math.round(pillarScores[p].total/pillarScores[p].count)});
   const weakest = pillarNames.reduce((a,b)=>pillarAvg[a]<pillarAvg[b]?a:b);
+  const overall = Math.round(Object.values(pillarAvg).reduce((a,b)=>a+b,0)/4);
   formData.append('weakest_pillar', weakest);
+  formData.append('focus_score', overall);
   fetch('https://systeme.io/embedded/42460373/subscription', {
     method: 'POST',
     mode: 'no-cors',
