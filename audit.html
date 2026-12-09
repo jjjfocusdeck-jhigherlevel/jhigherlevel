@@ -111,6 +111,15 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 24px;display:fl
 .email-input::placeholder{color:rgba(255,255,255,0.35)}
 .email-input:focus{outline:none;border-color:var(--lime)}
 .email-privacy{font-size:11px;color:rgba(255,255,255,0.2);margin-top:14px;letter-spacing:0.5px}
+.fix-modal{display:none;position:fixed;inset:0;z-index:300}
+.fix-modal.open{display:flex;align-items:center;justify-content:center;padding:20px}
+.fix-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(4px)}
+.fix-modal-card{position:relative;z-index:1;width:100%;max-width:420px;box-sizing:border-box;background:var(--card);border:0.5px solid var(--border);padding:28px;text-align:center}
+.fix-modal-close{position:absolute;top:6px;right:10px;background:none;border:none;color:rgba(255,255,255,0.45);font-size:26px;line-height:1;cursor:pointer;padding:4px}
+.fix-modal-close:hover{color:var(--white)}
+.fix-modal-skip{display:block;width:100%;margin-top:10px;background:none;border:none;color:rgba(255,255,255,0.35);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;text-decoration:underline;padding:6px}
+.fix-modal-skip:hover{color:rgba(255,255,255,0.7)}
+.fix-modal-done{font-size:14px;color:var(--lime);font-family:'Oswald',sans-serif;letter-spacing:1px;text-transform:uppercase;padding:14px 0}
 footer{background:var(--dark);border-top:1px solid var(--border);padding:28px 24px;text-align:center}
 .footer-brand{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--lime);letter-spacing:2px;text-decoration:none;display:block;margin-bottom:6px}
 .footer-copy{font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:1px}
@@ -169,15 +178,18 @@ footer{background:var(--dark);border-top:1px solid var(--border);padding:28px 24
     <div class="options" id="opts"></div>
     <button class="next-btn" id="next-btn" onclick="nextQ()">Next →</button>
   </div>
-  <div class="screen" id="screen-email">
-    <div class="email-screen">
-      <div class="email-title">YOUR SCORE IS <span>READY.</span></div>
-      <p class="email-sub">Get your full breakdown — plus the exact fix for your weakest pillar — sent straight to your inbox. No spam. One email.</p>
+  <div class="fix-modal" id="fix-modal" role="dialog" aria-modal="true" aria-labelledby="fix-modal-title">
+    <div class="fix-modal-backdrop" onclick="closeFixModal()"></div>
+    <div class="fix-modal-card">
+      <button type="button" class="fix-modal-close" aria-label="Close" onclick="closeFixModal()">&times;</button>
+      <div class="email-title" id="fix-modal-title">THE EXACT FIX FOR YOUR <span>WEAKEST PILLAR</span></div>
+      <p class="email-sub">Your biggest leak is <strong id="fix-modal-pillar">your weakest pillar</strong>. I'll email you the exact fix for it — the specific protocol, not a generic checklist. No spam. One email.</p>
       <form id="audit-email-form">
         <input type="email" name="email" required placeholder="Enter your best email" class="email-input" />
-        <button type="submit" class="email-btn">Send Me My Score →</button>
+        <button type="submit" class="email-btn" id="fix-modal-submit">Email Me The Fix →</button>
       </form>
       <p class="email-privacy">No spam. Unsubscribe anytime. Your info stays private.</p>
+      <button type="button" class="fix-modal-skip" onclick="closeFixModal()">No thanks — I'll keep my score</button>
     </div>
   </div>
   <div class="screen" id="screen-result">
@@ -217,29 +229,45 @@ footer{background:var(--dark);border-top:1px solid var(--border);padding:28px 24
   <p class="footer-copy">© 2026 Jason Johnson · jhigherlevel.com</p>
 </footer>
 <script>
+let fixModalShown = false;
+let fixModalTimer = null;
+let lastScore = 0;
+let lastWeakest = '';
+
 document.getElementById('audit-email-form').addEventListener('submit', function(e){
   e.preventDefault();
   const formData = new FormData(this);
-  const pillarScores = {};
-  pillarNames.forEach(p=>pillarScores[p]={total:0,count:0});
-  questions.forEach((q,i)=>{
-    const score = (answers[i]||0) * 33.33;
-    pillarScores[q.pillar].total += score;
-    pillarScores[q.pillar].count++;
-  });
-  const pillarAvg = {};
-  pillarNames.forEach(p=>{pillarAvg[p]=Math.round(pillarScores[p].total/pillarScores[p].count)});
-  const weakest = pillarNames.reduce((a,b)=>pillarAvg[a]<pillarAvg[b]?a:b);
-  const overall = Math.round(Object.values(pillarAvg).reduce((a,b)=>a+b,0)/4);
-  formData.append('weakest_pillar', weakest);
-  formData.append('focus_score', overall);
+  formData.append('weakest_pillar', lastWeakest);
+  formData.append('focus_score', lastScore);
   fetch('https://systeme.io/embedded/42460373/subscription', {
     method: 'POST',
     mode: 'no-cors',
     body: formData
   }).catch(function(){});
-  showResult();
+  const form = this;
+  const done = document.createElement('div');
+  done.className = 'fix-modal-done';
+  done.textContent = 'Sent — check your inbox.';
+  form.parentNode.replaceChild(done, form);
+  const submitBtn = document.getElementById('fix-modal-submit');
+  if(submitBtn) submitBtn.remove();
+  setTimeout(closeFixModal, 2500);
 });
+function openFixModal(){
+  if(fixModalShown) return;
+  fixModalShown = true;
+  const pillar = document.getElementById('fix-modal-pillar');
+  if(pillar && lastWeakest) pillar.textContent = lastWeakest;
+  document.getElementById('fix-modal').classList.add('open');
+  document.addEventListener('keydown', fixModalKey);
+}
+function closeFixModal(){
+  document.getElementById('fix-modal').classList.remove('open');
+  document.removeEventListener('keydown', fixModalKey);
+}
+function fixModalKey(e){
+  if(e.key === 'Escape') closeFixModal();
+}
 const questions = [
   {pillar:'Clarity',color:'#C8FF00',q:'How do you start your morning?',hint:'Be honest — what actually happens before 10am.',opts:['I check my phone before I even sit up','I open email or Slack within 30 minutes','I have rough priorities but no real structure','I write my one outcome and two tasks before anything else']},
   {pillar:'Clarity',color:'#C8FF00',q:'How often do you end the day feeling like you moved forward?',hint:'Not busy. Actually moved the needle.',opts:['Almost never — I end most days frustrated','Maybe 1–2 days a week','About half the time','Most days I can point to real progress']},
@@ -291,15 +319,14 @@ function nextQ(){
   current++;
   if(current >= questions.length){
     document.getElementById('screen-q').classList.remove('active');
-    document.getElementById('screen-email').classList.add('active');
     document.getElementById('prog-fill').style.width='100%';
     document.getElementById('q-counter').textContent='Complete!';
+    showResult();
     return;
   }
   showQuestion(current);
 }
 function showResult(){
-  document.getElementById('screen-email').classList.remove('active');
   document.getElementById('screen-result').classList.add('active');
   const pillarScores = {};
   pillarNames.forEach(p=>pillarScores[p]={total:0,count:0});
@@ -339,11 +366,16 @@ function showResult(){
     Compound:"Your biggest leak is Compound — you have no review loop. Without a weekly reset you're grinding without ever seeing your own progress or patterns. 45 minutes a week changes everything."
   };
   document.getElementById('leak-text').textContent = leaks[weakest];
+  lastScore = overall;
+  lastWeakest = weakest;
+  clearTimeout(fixModalTimer);
+  fixModalTimer = setTimeout(openFixModal, 10000);
 }
 function restartAudit(){
   current=0; answers=[];
+  clearTimeout(fixModalTimer);
+  closeFixModal();
   document.getElementById('screen-result').classList.remove('active');
-  document.getElementById('screen-email').classList.remove('active');
   document.getElementById('screen-q').classList.remove('active');
   document.getElementById('screen-intro').classList.add('active');
   document.getElementById('progress-wrap').style.display='none';
